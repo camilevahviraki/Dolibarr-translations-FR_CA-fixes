@@ -52,7 +52,17 @@ foreach ($fixes as $key => $value) {
 	}
 	$n++;
 }
-dolibarr_set_const($db, 'MAIN_ENABLE_OVERWRITE_TRANSLATION', 1, 'chaine', 0, '', $entity);
+$enabled = false;
+if (!getDolGlobalString('MAIN_ENABLE_OVERWRITE_TRANSLATION')) {
+	dolibarr_set_const($db, 'MAIN_ENABLE_OVERWRITE_TRANSLATION', 1, 'chaine', 0, '', $entity);
+	$enabled = true;
+}
+$previouslang = getDolGlobalString('MAIN_LANG_DEFAULT');
+if ($previouslang !== $lang) {
+	dolibarr_set_const($db, 'MAIN_LANG_DEFAULT', $lang, 'chaine', 0, '', $entity);
+}
 $db->commit();
 
 echo $n." fr_CA translations installed into ".$table." (entity ".$entity.").\n";
+echo "MAIN_ENABLE_OVERWRITE_TRANSLATION ".($enabled ? "was off, now enabled" : "already enabled").".\n";
+echo "MAIN_LANG_DEFAULT ".($previouslang !== $lang ? "changed from '".$previouslang."' to '".$lang."'" : "already '".$lang."'").".\n";
